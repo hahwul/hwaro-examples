@@ -89,9 +89,9 @@ NODE_PATH=/tmp/hwaro-browser-tests/node_modules node scripts/test-browser.cjs
 ## Memo
 
 ```bash
-just full "exmaple name"
+ruto full -- example-name
 
-# check hwaro serve -i examples/<name>
+# check hwaro serve -i examples/example-name
 
-just pr <name>
+ruto pr -- example-name
 ```

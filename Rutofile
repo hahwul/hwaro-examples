@@ -1,0 +1,74 @@
+# hwaro-examples · agent orchestration
+#
+# `ruto new -- NAME` drives agy (Antigravity CLI) end-to-end: the design step
+# authors the manifest entry (art direction — where a site's quality is
+# actually decided), the build step executes it, and deterministic scripts
+# verify it. Screenshots for the DESIGN.md §16 design review land in
+# _agent/<name>/ — that judgment stays with a human or a strong model, never
+# with the builder's self-report.
+#
+# Models are pinned rather than left to agy's implicit default, so a CLI
+# update cannot silently change what builds the collection. Override any of
+# them with AGY_DESIGN_MODEL / AGY_BUILD_MODEL / AGY_REVIEW_MODEL (and
+# AGY_FIX_MODEL / AGY_ESCALATION_MODEL, read by loop.sh).
+#
+# Requires: agy on PATH with this repo as a trusted workspace, hwaro, python3,
+# Google Chrome (for screenshots), Ruto.
+#
+# Every prompt (design, build, fix, review) pulls the upstream hwaro-design
+# skill fresh on each run (scripts/agent/load-skill.sh) instead of a
+# hand-copied excerpt: local checkout at ../hwaro if present, else GitHub raw.
+# Override with HWARO_REPO / HWARO_REF if your hwaro checkout lives elsewhere
+# or you want a specific ref. DESIGN.md §13 records where this collection
+# deliberately overrides that skill.
+
+# author + insert the manifest entry for a new example (art direction)
+design:
+    AGY_MODEL="${AGY_DESIGN_MODEL-Gemini 3.7 Flash (High)}" scripts/agent/guarded-run.sh scripts/agent/design.prompt "${1:?Usage: ruto design -- NAME}"
+
+# build the example site from its existing manifest entry
+build:
+    AGY_MODEL="${AGY_BUILD_MODEL-Gemini 3.7 Flash (High)}" AGY_TIMEOUT=45m scripts/agent/guarded-run.sh scripts/agent/build.prompt "${1:?Usage: ruto build -- NAME}"
+
+# apply a review-findings file to an existing example
+fix:
+    AGY_MODEL="${AGY_BUILD_MODEL-Gemini 3.7 Flash (High)}" scripts/agent/guarded-run.sh scripts/agent/fix.prompt "${1:?Usage: ruto fix -- NAME}" "${2:?Usage: ruto fix -- NAME FINDINGS}"
+
+# deterministic gates: check-site + silent-failure greps + h1 + prose floor
+verify:
+    scripts/agent/verify.sh "${1:?Usage: ruto verify -- NAME}"
+
+# headless screenshots (light/dark 1280x720, full, 360px, section, page)
+shots:
+    scripts/agent/shots.sh "${1:?Usage: ruto shots -- NAME}"
+
+# one vision-review pass over _agent/<name>/*.png (writes findings-r<round>.md)
+review:
+    PEERS="$(scripts/agent/field.sh "${1:?Usage: ruto review -- NAME}")" AGY_MODEL="${AGY_REVIEW_MODEL-Gemini 3.1 Pro (High)}" ROUND="${2-1}" scripts/agent/run-agy.sh scripts/agent/review.prompt "${1:?Usage: ruto review -- NAME}"
+
+# the peer set a review judges against (same category), with their thumbnails
+field:
+    scripts/agent/field.sh "${1:?Usage: ruto field -- NAME}"
+
+# autonomous quality loop (verify->shots->review->fix, up to 3 rounds, never blocks)
+loop:
+    scripts/agent/loop.sh "${1:?Usage: ruto loop -- NAME}"
+
+# semi-manual pipeline: you review the shots yourself and drive `ruto fix`
+new:
+    ruto design -- "${1:?Usage: ruto new -- NAME}"
+    ruto build -- "${1:?Usage: ruto new -- NAME}"
+    ruto verify -- "${1:?Usage: ruto new -- NAME}"
+    ruto shots -- "${1:?Usage: ruto new -- NAME}"
+    echo "Review _agent/$1/*.png against DESIGN.md §16 and write findings to _agent/$1/findings.md."
+    echo "Then run ruto fix -- $1 _agent/$1/findings.md"
+
+# fully autonomous pipeline: design -> build -> quality loop (never blocks; you inspect, then `ruto pr`)
+full:
+    ruto design -- "${1:?Usage: ruto full -- NAME}"
+    ruto build -- "${1:?Usage: ruto full -- NAME}"
+    ruto loop -- "${1:?Usage: ruto full -- NAME}"
+
+# branch + commit the finished example and open a PR (run after inspecting)
+pr [bash, git, gh]:
+    bash scripts/agent/pr.sh "${1:?Usage: ruto pr -- NAME}"

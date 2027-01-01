@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Preview the gallery index locally without Docker builds.
 # Generates _preview/index.html for every example in manifest.json. Screenshots
-# come from _agent/<name>/home-light-720.png where `just shots <name>` has made
+# come from _agent/<name>/home-light-720.png where `ruto shots -- <name>` has made
 # one; the rest show "no preview yet". Links to the sites themselves will 404.
 #
 # Usage:

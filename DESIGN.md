@@ -709,7 +709,7 @@ Everything above can pass on a site that is competent and forgettable. These
 four are the ones that decide whether it belongs in the collection, and they
 are checked against the *field* — open the gallery shots of the three nearest
 examples (same category, same scheme first) and judge side by side.
-`scripts/agent/peers.sh <name>` names them; `just field <name>` renders their
+`scripts/agent/peers.sh <name>` names them; `ruto field -- <name>` renders their
 thumbnails into `_agent/` so you can put them next to yours.
 
 - [ ] **The field test.** Shrunk to thumbnails and placed beside those peers,
