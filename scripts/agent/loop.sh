@@ -15,8 +15,8 @@
 #                final fix) and go again
 #
 # It never blocks the pipeline: after its best effort it always exits 0 and
-# prints how to preview (hwaro serve) and ship (just pr) the result. The
-# quality sign-off belongs to the human who runs `just full` and inspects
+# prints how to preview (hwaro serve) and ship (ruto pr) the result. The
+# quality sign-off belongs to the human who runs `ruto full` and inspects
 # the shots — this loop's job is to get agy as close as it can, then report.
 #
 # Usage: scripts/agent/loop.sh <name>
@@ -57,7 +57,7 @@ summary() {
   echo "════"
   echo "════ Preview:  hwaro serve -i examples/$name"
   echo "════ Shots:    $out/"
-  echo "════ Ship:     just pr $name"
+  echo "════ Ship:     ruto pr -- $name"
   echo "════════════════════════════════════════════════════════════════"
 }
 

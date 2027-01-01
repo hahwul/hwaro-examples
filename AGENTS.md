@@ -31,7 +31,7 @@ hwaro-examples/
 ├── manifest.json               # design matrix for all examples (single source of truth)
 ├── DESIGN.md                   # the quality bar — read before touching examples/
 ├── tags.json                   # DERIVED from manifest.json (scripts/sync-tags.sh)
-├── justfile                    # agent pipeline: just new/design/build/fix/verify/shots <name>
+├── Rutofile                    # agent pipeline: ruto new -- NAME, ruto build -- NAME, etc.
 ├── scripts/
 │   ├── check-site.sh           # full per-site quality gate (build+lint+greps+links)
 │   ├── lint-examples.sh        # placeholder/emoji/effect-cap lint (used by CI)
